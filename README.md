@@ -7,6 +7,7 @@
 | `steam-sim-index.html` | アプリ本体（**編集するのはこれ**） |
 | `cloudflare-pages/index.html` | 公開用。本体と同じ内容のコピー |
 | `蒸気機関車シミュレータ 仕様書.md` | 仕様、設計の理由、TODO |
+| `wrangler.jsonc` | Cloudflare への公開設定 |
 | `CLAUDE.md` | 作業の決まりごと（Claude Code が自動で読む） |
 | `tools/` | 検査用の道具 |
 

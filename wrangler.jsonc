@@ -1,0 +1,7 @@
+{
+  // Cloudflare Workers の設定。cloudflare-pages フォルダの中身だけを公開する
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "steam-locomotive-sim",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./cloudflare-pages" }
+}

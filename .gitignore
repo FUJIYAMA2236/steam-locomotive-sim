@@ -12,3 +12,6 @@ tools/broken.html
 __pycache__/
 .claude/settings.local.json
 .claude/worktrees/
+# Cloudflare の作業用
+.wrangler/
+node_modules/
