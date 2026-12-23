@@ -7,7 +7,7 @@
 2. `steam-sim-index.html` を編集する（単一HTML、ビルドなし）。
 3. 下の検査を通す。
 4. 公開用へコピーする：`cp steam-sim-index.html cloudflare-pages/index.html`
-5. 仕様が変わったら仕様書も直す。コミットして push する。`main` への push は公開サイトに反映される（Cloudflare Workers の Git 連携後。設定は `wrangler.jsonc`、公開されるのは `cloudflare-pages` の中だけ）。
+5. 仕様が変わったら仕様書も直す。コミットして push する。`main` への push は公開サイトに反映される（Cloudflare Pages の Git 連携。公開されるのは `cloudflare-pages` の中だけ）。
 
 ## ユーザーの好み（守ること）
 - 精巧な鉄道模型のような実車らしさを最優先。機種の形は実車の写真や資料で確かめる。
