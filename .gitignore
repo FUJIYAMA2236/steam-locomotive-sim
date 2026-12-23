@@ -1,0 +1,14 @@
+# 音源（権利の都合で公開しない）
+*.mp3
+*.wav
+# 手元だけのもの（履歴は Git に残る）
+backup/
+steam-locomotive/
+# 検査の出力
+tools/shots/
+tools/chk.js
+tools/rollback.html
+tools/broken.html
+__pycache__/
+.claude/settings.local.json
+.claude/worktrees/

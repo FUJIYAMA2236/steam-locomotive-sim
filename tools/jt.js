@@ -1,0 +1,5 @@
+/* every rod through a whole turn, forward/back/mid gear: length must not change, nothing may be NaN */
+window.JT=()=>{const T=THREE,out=[];const keep=__dbg.REV;__dbg.LOCOS.forEach((D,i)=>{D.make().forEach((sp,ui)=>{const g=new T.Group(),C={wheels:[],anim:[],chim:[],cocks:[],sand:[],sign:sp.flip?-1:1,odoD:0};__dbg.REV=1;sp.build(g,C);for(const a of C.anim)a();const R=[];g.traverse(o=>{if(o.userData.L)R.push({o,k:o.userData.key,a:9,b:0,L:o.userData.L});});const W={};
+ for(const rv of[1,-1,0,.4]){__dbg.REV=rv;for(let j=0;j<144;j++){C.odoD=j/144*Math.PI*2*D.drv;for(const a of C.anim)a();for(const r of R){const s=r.o.scale.z;if(!isFinite(s+r.o.position.y+r.o.position.z+r.o.rotation.x))r.nan=1;r.a=Math.min(r.a,s);r.b=Math.max(r.b,s);}}}
+ for(const r of R){const w=W[r.k]=W[r.k]||{d:0,L:r.L};w.d=Math.max(w.d,(r.b-r.a)*r.L*1000);if(r.nan)w.nan=1;}
+ if(R.length)out.push(i+'/'+ui+' '+Object.entries(W).map(([k,w])=>k+' '+w.L.toFixed(2)+'m '+(w.nan?'NaN':w.d.toFixed(1)+'mm')).join(', '));});});__dbg.REV=keep;return out;};

@@ -1,0 +1,1 @@
+window.BOOT=async()=>{for(const u of['/__h.js','/__f/an.js','/__f/an2.js','/__f/jt.js'])await new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.appendChild(s);});await ready();__dbg.form='n';};
