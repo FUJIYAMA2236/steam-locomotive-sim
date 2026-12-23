@@ -44,12 +44,20 @@ button.on{background:var(--brass);color:#1a1408;border-color:var(--brass);font-w
 #card.hide{opacity:0}
 @media(max-width:520px){#meter{width:96px;padding:6px 8px}#spd{font-size:30px}#mini{width:78px;height:78px}#top{right:112px}}
 </style>
-<div id="top"><div id="ttl">蒸気機関車シミュレータ</div><div id="locos"></div><div id="card" class="glass hide"><b id="cname"></b><span id="ctype"></span><p id="cdesc"></p></div></div>
+<div id="top"><div id="ttl">蒸気機関車シミュレータ</div><div id="locos"></div><div id="stn" class="glass hide"></div><div id="card" class="glass hide"><b id="cname"></b><span id="ctype"></span><p id="cdesc"></p></div></div>
 <div id="meter" class="glass"><div id="spd">0</div><small>km/h</small><div><small id="grade">勾配 0‰</small></div><div><small id="camlbl">追従</small></div><div><small id="apl"></small></div><canvas id="mini" width="224" height="224"></canvas></div>
 <div id="slip">空転！ 加減弁を戻すか砂撒き</div>
 
 <style>
-#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;width:min(96vw,560px);padding:10px;display:flex;flex-direction:column;gap:8px}
+/* wide screens: driving at bottom left, menus at bottom right, the middle stays clear. narrow: one bar, menus fold away */
+#bar,#menu{position:fixed;padding:10px;display:flex;flex-direction:column;gap:8px}
+#bar{z-index:5;bottom:calc(10px + env(safe-area-inset-bottom))}
+#menu{z-index:7}
+.sheet{position:fixed;z-index:8;max-height:calc(100vh - 146px);overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:760px){#bar,#menu{width:360px}#bar,#sw{left:calc(10px + env(safe-area-inset-left))}#menu,.sheet{right:calc(10px + env(safe-area-inset-right))}#menu{bottom:calc(10px + env(safe-area-inset-bottom))}.sheet{width:440px;bottom:calc(126px + env(safe-area-inset-bottom))}#sw{width:360px}#more{display:none}}
+@media(max-width:759.9px){#bar,#menu,.sheet,#sw{left:50%;transform:translateX(-50%);width:min(96vw,560px)}#menu,.sheet{bottom:calc(136px + env(safe-area-inset-bottom))}#menu:not(.open){display:none}}
+@media(max-height:520px){#locos{flex-wrap:nowrap}#card p{display:none}}
+#more{min-width:46px;padding:0;font-size:20px;line-height:1}
 #thr{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim)}
 #thr b{color:var(--ink);font-size:14px;width:44px;text-align:center;font-variant-numeric:tabular-nums}
 input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:44px;background:transparent;touch-action:none}
@@ -63,41 +71,42 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 #slip.show{opacity:1}
 .r2{grid-template-columns:repeat(5,minmax(0,1fr))}
 .r3{grid-template-columns:repeat(5,minmax(0,1fr))}.r3 button{min-height:36px;font-size:12px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r3.one{grid-template-columns:repeat(3,minmax(0,1fr))}
-body.hud-off #top,body.hud-off #meter,body.hud-off #bar,body.hud-off #sw,body.hud-off #card,body.hud-off #camsheet,body.hud-off #routesheet,body.hud-off #setsheet,body.hud-off #envsheet,body.hud-off #opsheet,body.hud-off #stn,body.hud-off #slip{display:none!important}
+body.hud-off #top,body.hud-off #meter,body.hud-off #bar,body.hud-off #menu,body.hud-off #sw,body.hud-off #card,body.hud-off #camsheet,body.hud-off #routesheet,body.hud-off #setsheet,body.hud-off #envsheet,body.hud-off #opsheet,body.hud-off #stn,body.hud-off #slip{display:none!important}
 #showui{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:none;background:rgba(14,15,17,.45);backdrop-filter:blur(6px);font-size:13px}body.hud-off #showui{display:block}
-#setsheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(222px + env(safe-area-inset-bottom));z-index:7;width:min(92vw,440px);padding:14px;display:flex;flex-direction:column;gap:10px}#setsheet label{display:flex;align-items:center;gap:10px;font-size:14px}#setsheet label span{width:7em;flex:none}#setsheet b{width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+#setsheet{padding:14px;display:flex;flex-direction:column;gap:10px}#setsheet label{display:flex;align-items:center;gap:10px;font-size:14px}#setsheet label span{width:7em;flex:none}#setsheet b{width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
 #lost{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:#0d0f12;color:var(--ink);text-align:center;padding:24px}#lost.show{display:grid}.r3.one #gofoot,.r3.one #gotop{display:none}
 .loco-off{opacity:.35}
 .r2 button{font-size:13px;min-height:40px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#sw{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(222px + env(safe-area-inset-bottom));z-index:6;width:min(92vw,440px);display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 14px;text-align:left;font-size:13px;color:var(--dim)}
+#sw{position:fixed;bottom:calc(136px + env(safe-area-inset-bottom));z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 14px;text-align:left;font-size:13px;color:var(--dim)}
 #sw b{color:var(--brass);font-size:15px}#sw small{color:var(--dim);margin-left:auto}#sw.lock b{color:var(--dim)}
 .hide{display:none!important}
-#camsheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(222px + env(safe-area-inset-bottom));z-index:7;width:min(92vw,440px);padding:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#camsheet{padding:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 #camsheet button{font-size:13px;padding:0 4px}
-#routesheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(222px + env(safe-area-inset-bottom));z-index:7;width:min(92vw,440px);padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#routesheet{padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #routesheet p{grid-column:1/-1;margin:0;font-weight:700}
 #routesheet button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;text-align:left;min-height:64px}#routesheet b{font-size:16px;color:var(--brass)}#routesheet small{font-size:12px;color:var(--dim);line-height:1.3}
-#stn{position:fixed;left:50%;transform:translateX(-50%);top:calc(124px + env(safe-area-inset-top));z-index:5;padding:8px 16px;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 12px;font-size:14px;max-width:min(92vw,560px);font-variant-numeric:tabular-nums;pointer-events:none}@media(max-width:640px){#stn{left:10px;transform:none;top:calc(108px + env(safe-area-inset-top));max-width:calc(100vw - 126px);justify-content:flex-start;padding:7px 12px}#card{margin-top:54px}}.r1 button{white-space:nowrap;padding:0 4px}#stn b{color:var(--brass);font-size:16px}#stn em{font-style:normal;color:var(--dim);font-size:13px}#stn em.r{color:#ff8a78;font-weight:700}
-#envsheet,#opsheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(222px + env(safe-area-inset-bottom));z-index:7;width:min(94vw,520px);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+#stn{align-self:flex-start;padding:8px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;font-size:14px;max-width:min(100%,560px);font-variant-numeric:tabular-nums;pointer-events:none}.r1 button{white-space:nowrap;padding:0 4px}#stn b{color:var(--brass);font-size:16px}#stn em{font-style:normal;color:var(--dim);font-size:13px}#stn em.r{color:#ff8a78;font-weight:700}
+#envsheet,#opsheet{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .er{display:flex;align-items:center;gap:10px;font-size:14px}.er>span{width:4.6em;flex:none;color:var(--dim)}.er>b{width:3.2em;text-align:right;font-variant-numeric:tabular-nums}.seg{flex:1;display:flex;gap:6px}.seg button{flex:1;min-height:38px;padding:0 4px;font-size:13px;white-space:nowrap}
 #locos button.on{background:var(--brass)}
 .seg.two{display:grid;grid-template-columns:1fr 1fr}select{flex:1;font:inherit;font-size:14px;color:var(--ink);background:#24262a;border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 10px}#apl{color:var(--brass)}
 #brake.on{background:var(--red);border-color:var(--red);color:#fff}
 </style>
 <button id="sw" class="glass hide"></button>
-<div id="camsheet" class="glass hide"></div>
-<div id="routesheet" class="glass hide"></div>
-<div id="envsheet" class="glass hide"></div>
-<div id="opsheet" class="glass hide"></div>
-<div id="setsheet" class="glass hide"><div class="er"><span>画質</span><div class="seg" id="qseg"><button data-v="0">軽い</button><button data-v="1">標準</button><button data-v="2">高画質</button></div></div><label><span id="brtl">明るさ（昼）</span><input id="brt" type="range" min="40" max="180" step="5" value="100" aria-label="明るさ"><b id="brtv">100%</b></label><small style="color:var(--dim)">昼・朝夕・夜ごとに保存されます。夜を暗くしたいときは、夜にしてから調整。</small></div>
-<div id="stn" class="glass hide"></div>
+<div id="camsheet" class="glass sheet hide"></div>
+<div id="routesheet" class="glass sheet hide"></div>
+<div id="envsheet" class="glass sheet hide"></div>
+<div id="opsheet" class="glass sheet hide"></div>
+<div id="setsheet" class="glass sheet hide"><div class="er"><span>画質</span><div class="seg" id="qseg"><button data-v="0">軽い</button><button data-v="1">標準</button><button data-v="2">高画質</button></div></div><label><span id="brtl">明るさ（昼）</span><input id="brt" type="range" min="40" max="180" step="5" value="100" aria-label="明るさ"><b id="brtv">100%</b></label><small style="color:var(--dim)">昼・朝夕・夜ごとに保存されます。夜を暗くしたいときは、夜にしてから調整。</small></div>
 <button id="showui">メニューを表示</button>
 <div id="lost"><div><h2 style="margin:0 0 8px">描画が中断されました</h2><p style="color:var(--dim);margin:0 0 16px">端末のGPUがリセットされました。同じ路線で再開できます。</p><button id="relo">再開する</button></div></div>
 <div id="bar" class="glass">
-  <div id="thr"><span>後進</span><input id="throttle" type="range" min="-100" max="100" value="0" aria-label="加減弁"><span>前進</span><b id="thv">0%</b></div>
+  <div id="thr"><span>後進</span><input id="throttle" type="range" min="-100" max="100" value="0" aria-label="加減弁"><span>前進</span><b id="thv">0%</b><button id="more" aria-label="メニューを開く" aria-expanded="false">≡</button></div>
   <div class="row r1"><button id="brake">ブレーキ</button><button id="whistle">汽笛</button><button id="sand">砂撒き</button><button id="neutral">中立</button><button id="auto">自動運転</button></div>
-  <div class="row r3" id="r3"><button id="gofoot">麓へ</button><button id="gotop">頂上へ</button><button id="flip">向き反転</button><button id="setb">表示設定</button><button id="hideui">メニューを隠す</button></div>
-  <div class="row r2"><button id="cam">カメラ</button><button id="cons">編成・運転</button><button id="tod">昼</button><button id="snd">音 ON</button><button id="route">新路線</button></div>
+</div>
+<div id="menu" class="glass">
+  <div class="row r3" id="r3"><button id="gofoot">麓へ</button><button id="gotop">頂上へ</button><button id="flip">向き反転</button><button id="setb">表示設定</button><button id="hideui" aria-label="メニューを隠す" title="メニューを隠す（Mキー）">隠す</button></div>
+  <div class="row r2"><button id="cam">カメラ</button><button id="cons" title="編成・運転">編成</button><button id="tod">昼</button><button id="snd">音 ON</button><button id="route">新路線</button></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1948,7 +1957,7 @@ function audioFrame(dt,o){if(!AC||!AB)return;const L=AB.l,near=VM>=1&&VM<=3,def=
 const MODES=['追従','運転台','身を乗り出す','足まわり','並走','沿線','俯瞰','自動'];
 let mode=0,yaw=-.6,pitch=.22,dist=26,lookYaw=0,lookPitch=0,spot=null,smoothFov=55;
 const DEF={0:[-.4,.3,26],4:[PI/2,.06,19],6:[.5,.85,200]};
-function setMode(m){mode=m;if(DEF[m])[yaw,pitch,dist]=DEF[m];if(m===0&&train&&train.def.mass>300){dist=34;pitch=.13;}lookYaw=lookPitch=0;spot=null;$('cam').textContent='カメラ:'+MODES[m];$('camlbl').textContent=MODES[m];snap=true;if(m===7)DR.sh=null;}
+function setMode(m){mode=m;if(DEF[m])[yaw,pitch,dist]=DEF[m];if(m===0&&train&&train.def.mass>300){dist=34;pitch=.13;}lookYaw=lookPitch=0;spot=null;$('camlbl').textContent=MODES[m];snap=true;if(m===7)DR.sh=null;}
 let snap=true,hbS=0,gLift=0,gPull=1;const qS=new T.Quaternion();const CT=new T.Vector3(),CF=new T.Vector3(),CP=new T.Vector3(),CL=new T.Vector3();
 /* can a person standing at (x,y,z) see the train? hills, cuttings and viaduct walls block the view */
 const OCC=[];function sees(x,y,z,tx,ty,tz){const D=Math.hypot(tx-x,tz-z),ux=(tx-x)/(D||1),uz=(tz-z)/(D||1);for(const o of OCC){const ax=o[0]-x,az=o[1]-z,al=ax*ux+az*uz;if(al<-o[2]||al>D-4||Math.abs(ax*uz-az*ux)>o[2])continue;if(y+(ty-y)*Math.max(0,al)/D<o[3])return false;}const n=Math.max(4,Math.ceil(D/5));for(let k=0;k<n;k++){const t=k/n,d=D*(1-t);if(d<9)break;const px=x+(tx-x)*t,pz=z+(tz-z)*t,py=y+(ty-y)*t,g=groundH(px,pz);if(g>py-(k?.1:.5))return false;const q=nearest(px,pz,1);if(q&&q.d<3.2&&k>0&&q.y-g>2&&py<q.y+1.2)return false;}return true;}
@@ -2027,7 +2036,10 @@ $('cons').onclick=()=>{syncOps();sheet('opsheet');};
 const reform=()=>{LS('sl_form',FORM);LS('sl_aux',AUX);if(Math.abs(v)>.3){v=0;thr=0;thrEl.value=0;$('thv').textContent='0%';}buildTrain();cardT=0;$('card').classList.add('hide');snap=true;};
 $('cars').onchange=()=>{consIdx=+$('cars').value;reform();};$('aux').onchange=()=>{AUX=+$('aux').value;reform();};
 $('opsheet').onclick=e=>{const b=e.target.closest('.seg button');if(!b)return;const k=b.parentNode.dataset.k,x=b.dataset.v;if(k==='f'){FORM=x;reform();}if(k==='m'){MEET=x==='1';LS('sl_meet',MEET?1:0);if(!MEET)npcClear();else npcCool=2;syncOps();}};
-const SHEETS=['camsheet','routesheet','setsheet','envsheet','opsheet'];const sheet=id=>{for(const q of SHEETS)if(q!==id)$(q).classList.add('hide');if(id)$(id).classList.toggle('hide');};
+const SHEETS=['camsheet','routesheet','setsheet','envsheet','opsheet'];const menuOpen=on=>{$('menu').classList.toggle('open',on);$('more').classList.toggle('on',on);$('more').setAttribute('aria-expanded',on);};
+const sheet=id=>{for(const q of SHEETS)if(q!==id)$(q).classList.add('hide');if(id){$(id).classList.toggle('hide');menuOpen(false);}};
+$('more').onclick=()=>{const o=SHEETS.some(q=>!$(q).classList.contains('hide'));sheet();menuOpen(!o&&!$('menu').classList.contains('open'));};
+$('c').addEventListener('pointerdown',()=>{if(matchMedia('(max-width:759.9px)').matches){sheet();menuOpen(false);}});
 $('tod').onclick=()=>{syncEnv();sheet('envsheet');};
 $('envsheet').innerHTML=`<div class="er"><span>時刻</span><input id="clk" type="range" min="0" max="1435" step="5" aria-label="時刻"><b id="clkv"></b></div><div class="er"><span></span><div class="seg" data-k="h">${PRESET.map((p,i)=>`<button data-v="${i}">${p.n}</button>`).join('')}</div></div><div class="er"><span>時の流れ</span><div class="seg" data-k="f"><button data-v="0">止める</button><button data-v="1">1分で1時間</button><button data-v="2">早回し</button></div></div><div class="er"><span>天気</span><div class="seg" data-k="w">${Object.entries(WXT).map(([k,w])=>`<button data-v="${k}">${w.n}</button>`).join('')}</div></div><div class="er"><span>季節</span><div class="seg" data-k="s">${SEAS.map((q,i)=>`<button data-v="${i}">${q.n}</button>`).join('')}</div></div>`;
 function syncEnv(){const l=clockLabel();$('clk').value=CLOCK*60;$('clkv').textContent=l;$('tod').textContent=l;for(const[k,v]of[['f',FLOW],['w',WXK],['s',SEA]])for(const b of $('envsheet').querySelectorAll(`[data-k="${k}"] button`))b.classList.toggle('on',b.dataset.v==v);}
