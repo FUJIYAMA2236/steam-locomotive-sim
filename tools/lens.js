@@ -1,0 +1,3 @@
+/* LENS(n): puts the trackside camera at n places and counts how often it stands inside leaves */
+window.LENS=(n=80)=>{const R=__dbg.R.render;__dbg.R.render=()=>{};const T=__dbg.sato.TREES;let hit=0;const bad=[];const h=(x,z)=>{let m=0;T.forEach((a,k)=>{for(let q=0;q<a.length;q+=6){const s=a[q+3];if(k===3&&s<.3)continue;const d=(k===3?.8+1.8*s:.9+2.1*s)-Math.hypot(a[q]-x,a[q+2]-z);if(d>m)m=d;}});return m;};
+for(let i=0;i<n;i++){const f=.04+.92*i/n;__dbg.setMode(0);__dbg.go(f);__dbg.v=10;step(3,16.7);__dbg.setMode(5);__dbg.v=10;step(4,16.7);const c=__dbg.camera.position,m=h(c.x,c.z);if(m>0){hit++;bad.push([+f.toFixed(3),+m.toFixed(1)]);}}__dbg.R.render=R;return{n,hit,bad:bad.slice(0,6)};};
