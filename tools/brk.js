@@ -1,0 +1,4 @@
+/* BRKT(name): renders a stop from 15 m/s in memory (silent) and draws its spectrogram. Per second: loudness of the squeal band (2-6 kHz), and how it stands over the rest */
+window.BRKT=async(name,l=0,v0=10)=>{let on=0;const V=[];const r=await scene({l,sec:18,dt:.0167,at:.4,f:t=>{if(t<1)__dbg.v=v0;if(t>1.2&&!on){on=1;key(' ',1);}V.push([t,__dbg.v]);}});key(' ',0);const x=window.__x,out=[];
+for(let t=0;t<17;t++){const m=new Float64Array(4096);for(let i=0;i<8;i++)spec(x,(t+i*.11)*SR|0,8192).forEach((e,k)=>m[k]+=e/8);let hi=0,al=0,pk=0,pf=0;m.forEach((e,k)=>{const f=k*SR/8192;if(f>60)al+=e;if(f>1900&&f<6000){hi+=e;if(e>pk){pk=e;pf=f;}}});out.push([t,+(V.find(q=>q[0]>=t+.5)||[0,0])[1].toFixed(1),+(10*Math.log10(hi+1e-12)).toFixed(0),+(10*Math.log10(al+1e-12)).toFixed(0),Math.round(pf),'rough '+rough(x,t,t+1)].join(' '));}
+await sgram(name,[[x,0,17,name]],{H:300,N:2048});return[r.peak,r.err[0],...out];};

@@ -1,0 +1,15 @@
+/* PAN(speeds, places): follows whole trackside cuts without drawing and measures how the camera turns.
+   humps: how often the turning speed rises and falls again (1 = one smooth swell); jerk: biggest change of turning speed (deg/s2);
+   peak: fastest turn (deg/s); off / offMax: how far the engine is from the middle of the picture (1 = at the edge); fj: biggest change of zoom speed */
+window.PAN=(vs=[8,16,24],at=[.15,.35,.55,.75],o={})=>{const R=__dbg.R.render;__dbg.R.render=()=>{};const out=[],P=new THREE.Vector3(),D=new THREE.Vector3(),J=o.jit||0;
+for(const v of vs)for(const f of at){__dbg.setMode(0);__dbg.go(f);__dbg.v=v;step(3,16.7);__dbg.setMode(5);const Y=[],F=[],X=[],T=[],A=[];let c0=null,t=0;
+ for(let i=0;i<60*70;i++){__dbg.v=v;const dt=J&&i%7===3?16.7*(1+J):16.7;__dbg.frame(__t+=dt);t+=dt/1000;const c=__dbg.camera;c.updateMatrixWorld(true);if(!c0)c0=c.position.clone();else if(c0.distanceTo(c.position)>.5)break;c.getWorldDirection(D);let y=Math.atan2(D.x,D.z);if(Y.length){const p=Y[Y.length-1]/57.296;y=p+Math.atan2(Math.sin(y-p),Math.cos(y-p));}
+  const tr=__dbg.train;tr.focus.outer.getWorldPosition(P);P.y+=2;const d=P.distanceTo(c.position);P.project(c);Y.push(y*57.296);F.push(c.fov);X.push(Math.abs(P.z)<1?Math.abs(P.x):2);T.push(t);A.push(d);}
+ if(Y.length<120){out.push({v,f,short:Y.length});continue;}
+ const df=a=>{const r=[];for(let i=3;i<a.length-3;i++)r.push((a[i+3]-a[i-3])/(T[i+3]-T[i-3]));return r;};const r=df(Y),s=Math.sign(r.reduce((a,b)=>a+b,0)),q=r.map(x=>x*s),pk=Math.max(...q);
+ let h=0,up=true,ext=q[0];const th=Math.max(1,pk*.08);for(const x of q){if(up){if(x>ext)ext=x;else if(x<ext-th){h++;up=false;ext=x;}}else{if(x<ext)ext=x;else if(x>ext+th){up=true;ext=x;}}}
+ const mx=(a)=>{let m=0;for(let i=6;i<a.length;i++)m=Math.max(m,Math.abs(a[i]-a[i-6])/.1);return m;};const n=Math.min(...A);
+ out.push({v,f,near:+n.toFixed(1),sec:+(T[T.length-1]).toFixed(0),humps:h,peak:+pk.toFixed(0),jerk:+mx(q).toFixed(0),off:+(X.reduce((a,b)=>a+b,0)/X.length).toFixed(2),offMax:+Math.max(...X).toFixed(2),out:+(X.filter(x=>x>.8).length/60).toFixed(1),fj:+mx(df(F)).toFixed(0)});}
+__dbg.R.render=R;return out;};
+/* HID(n,v): follows n trackside cuts and gives the share of time the engine is hidden by ground or walls, coming and going, and the longest time to choose a spot (ms) */
+window.HID=(n=10,v=11)=>{const R=__dbg.R.render;__dbg.R.render=()=>{};const S=__dbg.shots,P=new THREE.Vector3(),c=[0,0],h=[0,0];let ms=0;for(let i=0;i<n;i++){__dbg.setMode(0);__dbg.go(.08+.8*i/n);__dbg.v=v;step(3,16.7);__dbg.setMode(5);const a=performance.now();step(1,16.7);ms=Math.max(ms,performance.now()-a);let c0=null,d0=1e9;for(let k=0;k<400;k++){__dbg.v=v;__dbg.frame(__t+=100/2);const q=__dbg.camera.position;if(!c0)c0=q.clone();else if(c0.distanceTo(q)>.5)break;if(k%8)continue;__dbg.train.focus.outer.getWorldPosition(P);const d=P.distanceTo(q),g=d>d0?1:0;d0=d;c[g]++;if(!S.sees(q.x,q.y,q.z,P.x,P.y+2.6,P.z))h[g]++;}}__dbg.R.render=R;return'hidden coming '+Math.round(h[0]/c[0]*100)+'% going '+Math.round(h[1]/c[1]*100)+'% pick '+Math.round(ms)+'ms';};
